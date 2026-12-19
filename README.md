@@ -1,5 +1,10 @@
 # Honeycomb Omega X — Quant Control Plane
 
+[![CI](https://github.com/Erdemhasates35/honeycomb-omega-x/actions/workflows/417268337/badge.svg?branch=main)](https://github.com/Erdemhasates35/honeycomb-omega-x/actions/workflows/417268337)
+[![Sponsors](https://img.shields.io/badge/Sponsors-GitHub-pink)](https://github.com/sponsors/Erdemhasates35)
+
+**Production control-plane UI:** https://honeycomb-omega-x.vercel.app/
+
 Honeycomb Omega X is a deployed Next.js control-plane UI with live Binance USDⓈ-M and Bitget USDT-Futures public market-data adapters plus an authenticated, read-only Binance account adapter. It is **not yet an autonomous or live order-execution system**.
 
 ## Verified integration boundary
@@ -13,6 +18,10 @@ Honeycomb Omega X is a deployed Next.js control-plane UI with live Binance USD�
 - The Supabase telemetry and positions APIs require the migration in `supabase/migrations/`; the migration file is committed but has not been applied to the configured production project.
 - No telemetry, positions, PnL, latency, fill ratio or agent status are fabricated.
 - Exchange credentials are never returned to the browser.
+
+## Sponsorship & Support
+
+Support the development of verifiable exchange telemetry and guarded execution infrastructure through [GitHub Sponsors](https://github.com/sponsors/Erdemhasates35).
 
 ## Required production environment
 
@@ -31,7 +40,7 @@ Apply the idempotent migration:
 
 `supabase/migrations/20261119000000_honeycomb_core_tables.sql`
 
-It creates `telemetry_events`, `positions`, and `guard_intents`, indexes, grants and authenticated RLS policies. The production migration remains pending until the Supabase project connected to `NEXT_PUBLIC_SUPABASE_URL` is accessible to the deployment operator.
+It creates `telemetry_events`, `positions`, and `guard_intents`, indexes, grants and authenticated RLS policies. The production migration remains pending until the configured Supabase project is active and the idempotency/RLS contract is verified.
 
 ## UI modules
 
@@ -60,12 +69,13 @@ The repository currently has no committed package-lock.json. Dependency reproduc
 
 ## Remaining work before live execution
 
-1. Apply the Supabase migration to the configured production project and verify `telemetry_events`, `positions` and `guard_intents`.
-2. Complete Supabase sign-in and operator authorization for private exchange views.
-3. Implement an independent Guard policy service and authenticated Executor service.
-4. Add short-lived, intent-bound approvals and replay protection.
-5. Reconcile venue acknowledgements, partial fills, cancellations and final positions.
-6. Persist source identity, event ID, timestamp and freshness for every telemetry record.
-7. Complete authenticated end-to-end tests before enabling any order command.
+1. Restore the configured Supabase project and verify the existing schema before applying migrations.
+2. Add a unique constraint/index for `guard_intents.intent_id`; the API uses `upsert(..., { onConflict: "intent_id" })`.
+3. Complete Supabase sign-in and operator authorization for private exchange views.
+4. Implement an independent Guard policy service and authenticated Executor service.
+5. Add short-lived, intent-bound approvals and replay protection.
+6. Reconcile venue acknowledgements, partial fills, cancellations and final positions.
+7. Persist source identity, event ID, timestamp and freshness for every telemetry record.
+8. Complete authenticated end-to-end tests before enabling any order command.
 
 **No live trading, profitability, 24/7 availability or autonomous operation is claimed by this repository.**
